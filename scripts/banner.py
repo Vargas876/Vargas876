@@ -267,7 +267,7 @@ def render(theme, labels, clouds, start, rng_mask):
     x0, x1 = 640, 1160
     o.append(f'<text class="serif rise" x="{x0 - 4}" y="168" font-size="88" letter-spacing="-2">{NAME[0]}</text>')
     o.append(f'<text class="serif rise" style="animation-delay:.1s" x="{x0 - 4}" y="252" font-size="88" '
-             f'letter-spacing="-2">{NAME[1]}<tspan style="fill:{t["accent"]}">.</tspan></text>')
+             f'letter-spacing="-2">{NAME[1]}</text>')
     o.append(f'<text class="sans ink rise" style="animation-delay:.25s" x="{x0}" y="298" font-size="19">{escape(ROLE)}</text>')
     y = 352
     for i, (k_, v) in enumerate(ROWS):
