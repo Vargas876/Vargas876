@@ -13,22 +13,24 @@ import pathlib
 import re
 import urllib.request
 
+from sections import MARGIN, mono_css, title_block
+
 USER = "Vargas876"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 FONTS = ASSETS / "fonts"
 
-W, H = 1200, 340
-CELL, GAP = 14, 4
+W, H = 1200, 400
+CELL, GAP = 16, 4
 PX = 4                 # tamaño de cada píxel del muñequito
 DUR = 18.0             # segundos por vuelta completa
 EASE = "cubic-bezier(.16,1,.3,1)"
 LEVEL_OPACITY = {1: .32, 2: .55, 3: .78, 4: 1}  # niveles 1-4 de GitHub, en naranja
 
 THEMES = {
-    "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", empty="#1A2029", accent="#FF5B1F",
+    "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", empty="#1A2029", line="#30363D", accent="#FF5B1F",
                  hair="#6B4A38", skin="#E9B994", glass="#E6EDF3", pants="#6E7681", shoe="#E6EDF3", pop="1.5"),
-    "light": dict(bg="#FFFFFF", ink="#1F2328", muted="#59636E", empty="#EFF2F5", accent="#C2410C",
+    "light": dict(bg="#FFFFFF", ink="#1F2328", muted="#59636E", empty="#EFF2F5", line="#D1D9E0", accent="#C2410C",
                   hair="#3A2A22", skin="#D9A57E", glass="#1F2328", pants="#59636E", shoe="#1F2328", pop=".8"),
 }
 
@@ -93,18 +95,16 @@ def render(theme, total, weeks):
     t = THEMES[theme]
     cols = len(weeks)
     gw = cols * (CELL + GAP) - GAP
-    gx = (W - gw) / 2
-    gy = 150
+    gx = MARGIN + 44                                # deja sitio a lun/mié/vie
+    gy = 180
 
     start_x, end_x = gx - 120, gx + gw + 60          # el muñequito entra y sale de escena
     span = end_x - start_x
     char_w = 10 * PX
 
     css = f"""
-@font-face{{font-family:'IS';src:url(data:font/woff2;base64,{b64('instrument-serif-400-latin.woff2')}) format('woff2');}}
-@font-face{{font-family:'GS';font-weight:100 900;src:url(data:font/woff2;base64,{b64('geist-latin.woff2')}) format('woff2');}}
-.serif{{font-family:'IS',Georgia,serif;fill:{t['ink']};}}
-.sans{{font-family:'GS','Segoe UI',Helvetica,Arial,sans-serif;fill:{t['muted']};font-variant-numeric:tabular-nums;}}
+{mono_css(t)}
+.sans{{font-family:'JB',ui-monospace,Consolas,monospace;fill:{t['muted']};}}
 .walker{{animation:walk {DUR}s linear infinite;}}
 @keyframes walk{{from{{transform:translateX({start_x:.0f}px)}}to{{transform:translateX({end_x:.0f}px)}}}}
 .bob{{animation:bob .36s steps(1) infinite;}}
@@ -123,9 +123,7 @@ def render(theme, total, weeks):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          f"<title>{total} contribuciones en el último año, con un muñequito que las recorre</title>",
          f"<style>{css}</style>",
-         f'<text class="serif" x="{gx}" y="52" font-size="40">Un año de código</text>',
-         f'<text class="sans" x="{gx + gw}" y="50" font-size="15" text-anchor="end">'
-         f'<tspan style="fill:{t["ink"]}">{total}</tspan> contribuciones en el último año</text>']
+         title_block(t, "git", "log --since=1.year", f"{total} contribuciones")]
 
     # Cuadrícula: cada columna salta cuando el muñequito pasa por encima.
     for c, week in enumerate(weeks):

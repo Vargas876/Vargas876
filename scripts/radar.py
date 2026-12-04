@@ -17,6 +17,8 @@ import pathlib
 import urllib.request
 from xml.sax.saxutils import escape
 
+from sections import mono_css, title_block
+
 USER = "Vargas876"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -80,8 +82,9 @@ def radar(cx, cy, r, axes, t, title, note, delay):
     n = len(axes)
     ang = [-math.pi / 2 + 2 * math.pi * i / n for i in range(n)]
     pt = lambda a, rad: (cx + math.cos(a) * rad, cy + math.sin(a) * rad)
-    o = [f'<text class="serif" x="{cx - r - 60}" y="{cy - r - 110}" font-size="34">{escape(title)}</text>',
-         f'<text class="sans" x="{cx - r - 60}" y="{cy - r - 86}" font-size="13">{escape(note)}</text>']
+    o = [f'<text class="sans" x="{cx}" y="{cy - r - 96}" font-size="15" font-weight="600" text-anchor="middle" '
+         f'letter-spacing="1.5" style="fill:{t["accent"]}">{escape(title.upper())}</text>',
+         f'<text class="sans" x="{cx}" y="{cy - r - 74}" font-size="12" text-anchor="middle"># {escape(note)}</text>']
     for k in range(1, 5):
         ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(a, r * k / 4) for a in ang))
         o.append(f'<polygon points="{ring}" fill="none" stroke="{t["grid"] if k == 4 else t["line"]}"/>')
@@ -107,13 +110,11 @@ def radar(cx, cy, r, axes, t, title, note, delay):
 
 def render(theme, skills, gh, today):
     t = THEMES[theme]
-    W, H = 1200, 560
+    W, H = 1200, 620
     ease = "cubic-bezier(.16,1,.3,1)"
     css = f"""
-@font-face{{font-family:'IS';src:url(data:font/woff2;base64,{b64('instrument-serif-400-latin.woff2')}) format('woff2');}}
-@font-face{{font-family:'GS';font-weight:100 900;src:url(data:font/woff2;base64,{b64('geist-latin.woff2')}) format('woff2');}}
-.serif{{font-family:'IS',Georgia,serif;fill:{t['ink']};}}
-.sans{{font-family:'GS','Segoe UI',Helvetica,Arial,sans-serif;fill:{t['muted']};font-variant-numeric:tabular-nums;}}
+{mono_css(t)}
+.sans{{font-family:'JB',ui-monospace,Consolas,monospace;fill:{t['muted']};}}
 .ink{{fill:{t['ink']};}}
 .grow{{opacity:0;transform:scale(.2);animation:grow 1.4s {ease} forwards;}}
 @keyframes grow{{to{{opacity:1;transform:scale(1)}}}}
@@ -121,11 +122,11 @@ def render(theme, skills, gh, today):
 """
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          "<title>Radar de habilidades y lenguajes de Juan Esteban Vargas</title>",
-         f"<style>{css}</style>"]
+         f"<style>{css}</style>", title_block(t, "./radar", "--habilidades --lenguajes", "autoevaluación + código público")]
     sk = [(a["label"], a["value"], str(a["value"])) for a in skills["axes"]]
     lg = [(n, v, f"{pct:.0f}%") for n, v, pct in gh["langs"]]
-    o += radar(340, 290, 140, sk, t, "Habilidades", "Autoevaluación, de 0 a 100", .2)
-    o += radar(860, 290, 140, lg, t, "Lenguajes", "Proporción de código en repos públicos", .45)
+    o += radar(340, 350, 140, sk, t, "Habilidades", "autoevaluación, 0 a 100", .2)
+    o += radar(860, 350, 140, lg, t, "Lenguajes", "% de código en repos públicos", .45)
     o.append(f'<line x1="40" y1="{H - 64}" x2="{W - 40}" y2="{H - 64}" stroke="{t["line"]}"/>')
     stats = f'{gh["repos"]} repos públicos   ·   {gh["contribs"]} contribuciones en el último año   ·   {gh["lang_count"]} lenguajes'
     o.append(f'<text class="sans ink" x="40" y="{H - 28}" font-size="15">{escape(stats)}</text>')

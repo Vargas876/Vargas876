@@ -29,7 +29,11 @@
 
 <br>
 
-<h3 align="center"><code>$ ls ./sitios-en-produccion</code></h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/title-sitios-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/title-sitios-light.svg">
+  <img src="assets/title-sitios-dark.svg" width="100%" alt="$ ls ./sitios-en-produccion">
+</picture>
 
 <table>
   <tr>
@@ -64,34 +68,11 @@
 
 <br>
 
-<h3 align="center"><code>$ cat stack.yaml</code></h3>
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>Frontend</b><br><br>
-      <img src="https://skillicons.dev/icons?i=react,nextjs,vue,ts,js,tailwind,html,css" alt="React, Next.js, Vue, TypeScript, JavaScript, Tailwind, HTML y CSS"><br>
-      <sub>React · Next.js · Vue · TypeScript · Tailwind · GSAP</sub>
-    </td>
-    <td width="50%" valign="top">
-      <b>Backend</b><br><br>
-      <img src="https://skillicons.dev/icons?i=nodejs,express,spring,java,python" alt="Node.js, Express, Spring Boot, Java y Python"><br>
-      <sub>Node.js · Express · Spring Boot · Java · Python</sub>
-    </td>
-  </tr>
-  <tr>
-    <td valign="top">
-      <b>Datos</b><br><br>
-      <img src="https://skillicons.dev/icons?i=supabase,mysql,mongodb" alt="Supabase, MySQL y MongoDB"><br>
-      <sub>Supabase · MySQL · MongoDB</sub>
-    </td>
-    <td valign="top">
-      <b>Flujo y despliegue</b><br><br>
-      <img src="https://skillicons.dev/icons?i=git,github,vite,vercel" alt="Git, GitHub, Vite y Vercel"><br>
-      <sub>Git · GitHub · Vite · Vercel</sub>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg">
+  <img src="assets/stack-dark.svg" width="100%" alt="$ cat stack.yaml — frontend: React, Next.js, Vue, TypeScript, Tailwind, GSAP. backend: Node.js, Express, Spring Boot, Java, Python. datos: Supabase, MySQL, MongoDB. flujo: Git, GitHub, Vite, Vercel.">
+</picture>
 
 <br>
 
