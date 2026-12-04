@@ -46,15 +46,14 @@ ROWS = [
     ("Stack", "React · Next.js · TypeScript · Node"),
     ("Datos", "Supabase · MySQL · MongoDB"),
 ]
-STATUS = "Disponible para prácticas — Bogotá, Medellín o remoto"
+STATUS = "Actualmente haciendo prácticas profesionales"
 
-# El retrato se lee mejor como luz sobre oscuro: el README usa el banner oscuro
-# en ambos temas de GitHub. Añade "light" aquí si quieres generar también el claro.
-BANNER_THEMES = ("dark",)
+# Temas que se generan. El claro usa más partículas para que el retrato se lea.
+BANNER_THEMES = ("dark", "light")
 
 THEMES = {
-    "dark": dict(bg="#0F0E0D", ink="#EDE8DF", muted="#A39D94", line="#2A2725", accent="#FF5B1F", dot="#EDE8DF"),
-    "light": dict(bg="#F4F1EA", ink="#161412", muted="#5E5850", line="#DAD4C9", accent="#C2410C", dot="#161412"),
+    "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", line="#30363D", accent="#FF5B1F", dot="#E6EDF3", n=2400, gamma=1.6),
+    "light": dict(bg="#FFFFFF", ink="#1F2328", muted="#59636E", line="#D1D9E0", accent="#C2410C", dot="#1F2328", n=4800, gamma=1.3),
 }
 
 
@@ -158,7 +157,8 @@ def portrait_points(rng: np.random.Generator, invert: bool) -> np.ndarray | None
     return pts[idx] + (rng.uniform(-.6, .6, (N, 2)) if len(pts) < N else 0)
 
 
-def sample(mask: Image.Image, rng: np.random.Generator, n: int = N) -> np.ndarray:
+def sample(mask: Image.Image, rng: np.random.Generator, n: int | None = None) -> np.ndarray:
+    n = n or N
     a = np.array(mask, dtype=float) / 255.0
     ys, xs = np.nonzero(a > 0.5)
     idx = rng.choice(len(xs), size=n, replace=len(xs) < n)
@@ -235,7 +235,7 @@ def render(theme, labels, clouds, start, rng_mask):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          "<title>Juan Esteban Vargas — Full stack developer</title>",
          f"<style>{css}</style>",
-         f'<rect width="{W}" height="{H}" rx="18" fill="{t["bg"]}"/>']
+         ]  # sin fondo propio: se funde con el de GitHub
 
     # Partículas: entrada desde el caos y luego ciclo infinito.
     for name, subset, color, width in (("i", ink, t["dot"], 2.9), ("a", accent, t["accent"], 3.6)):
@@ -285,7 +285,9 @@ def render(theme, labels, clouds, start, rng_mask):
 
 
 def main():
+    global N, PORTRAIT_GAMMA
     for theme in BANNER_THEMES:
+        N, PORTRAIT_GAMMA = THEMES[theme]["n"], THEMES[theme]["gamma"]
         rng = np.random.default_rng(SEED)
         labels, clouds, start = build_states(rng, invert=theme == "light")
         accent_mask = rng.random(N) < ACCENT_SHARE

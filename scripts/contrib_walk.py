@@ -26,10 +26,10 @@ DUR = 18.0             # segundos por vuelta completa
 EASE = "cubic-bezier(.16,1,.3,1)"
 
 THEMES = {
-    "dark": dict(bg="#0F0E0D", ink="#EDE8DF", muted="#A39D94", empty="#24211F", accent="#FF5B1F",
-                 hair="#6B4A38", skin="#E9B994", glass="#EDE8DF", pants="#7D766D", shoe="#EDE8DF", pop="1.5"),
-    "light": dict(bg="#F4F1EA", ink="#161412", muted="#5E5850", empty="#E4DED3", accent="#C2410C",
-                  hair="#3A2A22", skin="#D9A57E", glass="#161412", pants="#5E5850", shoe="#161412", pop=".8"),
+    "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", empty="#1A2029", accent="#FF5B1F",
+                 hair="#6B4A38", skin="#E9B994", glass="#E6EDF3", pants="#6E7681", shoe="#E6EDF3", pop="1.5"),
+    "light": dict(bg="#FFFFFF", ink="#1F2328", muted="#59636E", empty="#EFF2F5", accent="#C2410C",
+                  hair="#3A2A22", skin="#D9A57E", glass="#1F2328", pants="#59636E", shoe="#1F2328", pop=".8"),
 }
 
 # Sprite de 10×14. H pelo, S piel, G gafas, T camiseta, P pantalón, B zapatos.
@@ -126,7 +126,7 @@ def render(theme, total, weeks):
 """
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          f"<title>{total} contribuciones en el último año, con un muñequito que las recorre</title>",
-         f"<style>{css}</style>", f'<rect width="{W}" height="{H}" rx="18" fill="{t["bg"]}"/>',
+         f"<style>{css}</style>",
          f'<text class="serif" x="{gx}" y="72" font-size="40">Un año de código</text>',
          f'<text class="sans" x="{gx + gw}" y="70" font-size="15" text-anchor="end">'
          f'<tspan style="fill:{t["ink"]}">{total}</tspan> contribuciones en los últimos 12 meses</text>']

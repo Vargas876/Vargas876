@@ -26,8 +26,8 @@ MAX_LANGS = 6
 MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 THEMES = {
-    "dark": dict(bg="#0F0E0D", ink="#EDE8DF", muted="#A39D94", line="#2A2725", grid="#3A3633", accent="#FF5B1F"),
-    "light": dict(bg="#F4F1EA", ink="#161412", muted="#5E5850", line="#DAD4C9", grid="#CFC8BC", accent="#C2410C"),
+    "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", line="#30363D", grid="#3D444D", accent="#FF5B1F"),
+    "light": dict(bg="#FFFFFF", ink="#1F2328", muted="#59636E", line="#D1D9E0", grid="#C8D1DA", accent="#C2410C"),
 }
 
 QUERY = """
@@ -121,7 +121,7 @@ def render(theme, skills, gh, today):
 """
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          "<title>Radar de habilidades y lenguajes de Juan Esteban Vargas</title>",
-         f"<style>{css}</style>", f'<rect width="{W}" height="{H}" rx="18" fill="{t["bg"]}"/>']
+         f"<style>{css}</style>"]
     sk = [(a["label"], a["value"], str(a["value"])) for a in skills["axes"]]
     lg = [(n, v, f"{pct:.0f}%") for n, v, pct in gh["langs"]]
     o += radar(340, 370, 140, sk, t, "Habilidades", "Autoevaluación, de 0 a 100", .2)

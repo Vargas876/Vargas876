@@ -1,5 +1,9 @@
 ﻿<a href="https://www.linkedin.com/in/juan-esteban-vargas-gonzalez-7b4a08217/">
-  <img src="assets/banner-dark.svg" width="100%" alt="Juan Esteban Vargas — Full stack developer con el frontend como oficio. Duitama, Colombia. Disponible para prácticas.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img src="assets/banner-dark.svg" width="100%" alt="Juan Esteban Vargas — Full stack developer con el frontend como oficio. Duitama, Colombia. Actualmente haciendo prácticas profesionales.">
+  </picture>
 </a>
 
 <p align="center">
