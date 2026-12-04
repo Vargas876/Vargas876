@@ -2,16 +2,15 @@
 contribuciones del último año; cada columna se enciende cuando pasa por encima
 y al final suelta un «git push».
 
-    GITHUB_TOKEN=<token> python scripts/contrib_walk.py
+    python scripts/contrib_walk.py
 
 Genera assets/walk-dark.svg y assets/walk-light.svg.
 """
 from __future__ import annotations
 
 import base64
-import json
-import os
 import pathlib
+import re
 import urllib.request
 
 USER = "Vargas876"
@@ -19,11 +18,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 FONTS = ASSETS / "fonts"
 
-W, H = 1200, 330
+W, H = 1200, 370
 CELL, GAP = 14, 4
 PX = 4                 # tamaño de cada píxel del muñequito
 DUR = 18.0             # segundos por vuelta completa
 EASE = "cubic-bezier(.16,1,.3,1)"
+LEVEL_OPACITY = {1: .32, 2: .55, 3: .78, 4: 1}  # niveles 1-4 de GitHub, en naranja
 
 THEMES = {
     "dark": dict(bg="#0D1117", ink="#E6EDF3", muted="#9198A1", empty="#1A2029", accent="#FF5B1F",
@@ -49,34 +49,31 @@ BODY = [
 LEGS_A = ["..PP..PP..", ".PP....PP.", "BB......BB"]
 LEGS_B = ["...PPPP...", "...PPPP...", "...BBBB..."]
 
-QUERY = """
-query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { contributionCount weekday } }
-      }
-    }
-  }
-}"""
+MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
 def fetch():
-    token = os.environ.get("GITHUB_TOKEN")
-    if not token:
-        raise SystemExit("Falta GITHUB_TOKEN")
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
-        headers={"Authorization": f"bearer {token}", "User-Agent": "profile-readme-walk"})
+    """Lee el calendario público del perfil: es exactamente lo que ven los
+    visitantes (si activas «Private contributions» en GitHub, también cuenta
+    las privadas, de forma anónima). No necesita token."""
+    req = urllib.request.Request(f"https://github.com/users/{USER}/contributions",
+                                 headers={"User-Agent": "profile-readme-walk"})
     with urllib.request.urlopen(req, timeout=30) as r:
-        body = json.load(r)
-    if "errors" in body:
-        raise SystemExit(body["errors"])
-    cal = body["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    return cal["totalContributions"], [w["contributionDays"] for w in cal["weeks"]]
-
+        html = r.read().decode("utf-8")
+    counts = {}
+    for target, text in re.findall(r'<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]+)</tool-tip>', html):
+        m = re.match(r"\s*(\d[\d,]*) contribution", text)
+        counts[target] = int(m.group(1).replace(",", "")) if m else 0
+    weeks: dict[int, list] = {}
+    for td in re.findall(r"<td[^>]*data-date[^>]*>", html):
+        attr = dict(re.findall(r'([\w-]+)="([^"]*)"', td))
+        wd, wk = (int(x) for x in re.match(r"contribution-day-component-(\d+)-(\d+)", attr["id"]).groups())
+        weeks.setdefault(wk, []).append({
+            "date": attr["data-date"], "weekday": wd, "level": int(attr["data-level"]),
+            "contributionCount": counts.get(attr["id"], 0)})
+    total = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
+    total = int(total.group(1).replace(",", "")) if total else sum(d["contributionCount"] for w in weeks.values() for d in w)
+    return total, [sorted(weeks[k], key=lambda d: d["weekday"]) for k in sorted(weeks)]
 
 def b64(name):
     return base64.b64encode((FONTS / name).read_bytes()).decode()
@@ -98,7 +95,6 @@ def render(theme, total, weeks):
     gw = cols * (CELL + GAP) - GAP
     gx = (W - gw) / 2
     gy = 168
-    peak = max((d["contributionCount"] for w in weeks for d in w), default=0) or 1
 
     start_x, end_x = gx - 120, gx + gw + 60          # el muñequito entra y sale de escena
     span = end_x - start_x
@@ -129,7 +125,7 @@ def render(theme, total, weeks):
          f"<style>{css}</style>",
          f'<text class="serif" x="{gx}" y="72" font-size="40">Un año de código</text>',
          f'<text class="sans" x="{gx + gw}" y="70" font-size="15" text-anchor="end">'
-         f'<tspan style="fill:{t["ink"]}">{total}</tspan> contribuciones en los últimos 12 meses</text>']
+         f'<tspan style="fill:{t["ink"]}">{total}</tspan> contribuciones en el último año</text>']
 
     # Cuadrícula: cada columna salta cuando el muñequito pasa por encima.
     for c, week in enumerate(weeks):
@@ -137,12 +133,8 @@ def render(theme, total, weeks):
         delay = ((x + CELL / 2) - (start_x + char_w / 2)) / span * DUR
         cells = []
         for d in week:
-            n = d["contributionCount"]
             y = gy + d["weekday"] * (CELL + GAP)
-            if n == 0:
-                fill, op = t["empty"], 1
-            else:
-                fill, op = t["accent"], .35 + .65 * min(n / peak, 1) ** .6
+            fill, op = (t["empty"], 1) if d["level"] == 0 else (t["accent"], LEVEL_OPACITY[d["level"]])
             cells.append(f'<rect x="{x:.1f}" y="{y}" width="{CELL}" height="{CELL}" rx="3" fill="{fill}" opacity="{op:.2f}"/>')
         o.append(f'<g class="col" style="animation-delay:{delay:.2f}s">{"".join(cells)}</g>')
         total_week = sum(d["contributionCount"] for d in week)
@@ -162,9 +154,23 @@ def render(theme, total, weeks):
              f'<g class="fa">{sprite(BODY + LEGS_A, t, top)}</g>'
              f'<g class="fb">{sprite(BODY + LEGS_B, t, top)}</g></g></g>')
 
-    ly = gy + 7 * (CELL + GAP) + 26
-    o.append(f'<text class="sans" x="{gx}" y="{ly}" font-size="13">Hace un año</text>')
-    o.append(f'<text class="sans" x="{gx + gw}" y="{ly}" font-size="13" text-anchor="end">Hoy</text>')
+    # Meses debajo, días a la izquierda y leyenda, como el calendario de GitHub.
+    ly = gy + 7 * (CELL + GAP) + 22
+    last = None
+    for c, week in enumerate(weeks):
+        month = int(week[0]["date"][5:7])
+        if month != last and c < cols - 2:
+            if last is not None or int(week[0]["date"][8:]) <= 7:
+                o.append(f'<text class="sans" x="{gx + c * (CELL + GAP):.1f}" y="{ly}" font-size="13">{MONTHS[month - 1]}</text>')
+            last = month
+    for wd, name in ((1, "lun"), (3, "mié"), (5, "vie")):
+        o.append(f'<text class="sans" x="{gx - 10}" y="{gy + wd * (CELL + GAP) + 11}" font-size="12" text-anchor="end">{name}</text>')
+    lx, ly = gx + gw - 5 * (CELL + GAP) - 30, ly + 34
+    o.append(f'<text class="sans" x="{lx - 8}" y="{ly}" font-size="12" text-anchor="end">Menos</text>')
+    for i in range(5):
+        fill, op = (t["empty"], 1) if i == 0 else (t["accent"], LEVEL_OPACITY[i])
+        o.append(f'<rect x="{lx + i * (CELL + GAP):.1f}" y="{ly - 12}" width="{CELL}" height="{CELL}" rx="3" fill="{fill}" opacity="{op}"/>')
+    o.append(f'<text class="sans" x="{lx + 5 * (CELL + GAP) + 4:.1f}" y="{ly}" font-size="12">Más</text>')
     o.append("</svg>")
     return "".join(o)
 
