@@ -21,7 +21,15 @@
 
 <br>
 
-<h3 align="center">Sitios en producción</h3>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/whoami-light.svg">
+  <img src="assets/whoami-dark.svg" width="100%" alt="Terminal: whoami — Juan Esteban Vargas, full stack developer, frontend first. Duitama, Boyacá. Sitios: invmuvar.com, maive, cellphone-store.com, cafe-uptc. Haciendo prácticas profesionales.">
+</picture>
+
+<br>
+
+<h3 align="center"><code>$ ls ./sitios-en-produccion</code></h3>
 
 <table>
   <tr>
@@ -56,7 +64,7 @@
 
 <br>
 
-<h3 align="center">Con qué construyo</h3>
+<h3 align="center"><code>$ cat stack.yaml</code></h3>
 
 <table>
   <tr>
