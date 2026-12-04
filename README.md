@@ -93,8 +93,6 @@
   <img src="assets/walk-dark.svg" width="100%" alt="Un muñequito en pixel art camina sobre mi gráfico de contribuciones del último año y dice git push al final.">
 </picture>
 
-<br><br>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/radar-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/radar-light.svg">

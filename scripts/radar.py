@@ -107,7 +107,7 @@ def radar(cx, cy, r, axes, t, title, note, delay):
 
 def render(theme, skills, gh, today):
     t = THEMES[theme]
-    W, H = 1200, 640
+    W, H = 1200, 560
     ease = "cubic-bezier(.16,1,.3,1)"
     css = f"""
 @font-face{{font-family:'IS';src:url(data:font/woff2;base64,{b64('instrument-serif-400-latin.woff2')}) format('woff2');}}
@@ -124,8 +124,8 @@ def render(theme, skills, gh, today):
          f"<style>{css}</style>"]
     sk = [(a["label"], a["value"], str(a["value"])) for a in skills["axes"]]
     lg = [(n, v, f"{pct:.0f}%") for n, v, pct in gh["langs"]]
-    o += radar(340, 370, 140, sk, t, "Habilidades", "Autoevaluación, de 0 a 100", .2)
-    o += radar(860, 370, 140, lg, t, "Lenguajes", "Proporción de código en repos públicos", .45)
+    o += radar(340, 290, 140, sk, t, "Habilidades", "Autoevaluación, de 0 a 100", .2)
+    o += radar(860, 290, 140, lg, t, "Lenguajes", "Proporción de código en repos públicos", .45)
     o.append(f'<line x1="40" y1="{H - 64}" x2="{W - 40}" y2="{H - 64}" stroke="{t["line"]}"/>')
     stats = f'{gh["repos"]} repos públicos   ·   {gh["contribs"]} contribuciones en el último año   ·   {gh["lang_count"]} lenguajes'
     o.append(f'<text class="sans ink" x="40" y="{H - 28}" font-size="15">{escape(stats)}</text>')

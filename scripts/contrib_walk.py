@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 FONTS = ASSETS / "fonts"
 
-W, H = 1200, 370
+W, H = 1200, 340
 CELL, GAP = 14, 4
 PX = 4                 # tamaño de cada píxel del muñequito
 DUR = 18.0             # segundos por vuelta completa
@@ -94,7 +94,7 @@ def render(theme, total, weeks):
     cols = len(weeks)
     gw = cols * (CELL + GAP) - GAP
     gx = (W - gw) / 2
-    gy = 168
+    gy = 150
 
     start_x, end_x = gx - 120, gx + gw + 60          # el muñequito entra y sale de escena
     span = end_x - start_x
@@ -123,8 +123,8 @@ def render(theme, total, weeks):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          f"<title>{total} contribuciones en el último año, con un muñequito que las recorre</title>",
          f"<style>{css}</style>",
-         f'<text class="serif" x="{gx}" y="72" font-size="40">Un año de código</text>',
-         f'<text class="sans" x="{gx + gw}" y="70" font-size="15" text-anchor="end">'
+         f'<text class="serif" x="{gx}" y="52" font-size="40">Un año de código</text>',
+         f'<text class="sans" x="{gx + gw}" y="50" font-size="15" text-anchor="end">'
          f'<tspan style="fill:{t["ink"]}">{total}</tspan> contribuciones en el último año</text>']
 
     # Cuadrícula: cada columna salta cuando el muñequito pasa por encima.
