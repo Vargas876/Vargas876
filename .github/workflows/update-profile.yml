@@ -1,4 +1,4 @@
-# Redibuja el radar con tus datos de GitHub cada día, y el banner cuando cambias
+﻿# Redibuja el radar y el muñequito con tus datos de GitHub cada día, y el banner cuando cambias
 # tu foto (assets/source/portrait.*), tus habilidades o los scripts.
 name: update-profile
 
@@ -35,7 +35,9 @@ jobs:
           # Para contar también contribuciones privadas, crea un token (classic, scope read:user)
           # y guárdalo como secreto PROFILE_TOKEN. Si no existe, se usa el token por defecto.
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
-        run: python scripts/radar.py
+        run: |
+          python scripts/radar.py
+          python scripts/contrib_walk.py
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"

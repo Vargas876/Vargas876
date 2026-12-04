@@ -45,6 +45,14 @@
 <br>
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/walk-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/walk-light.svg">
+  <img src="assets/walk-dark.svg" width="100%" alt="Un muñequito en pixel art camina sobre mi gráfico de contribuciones del último año y dice git push al final.">
+</picture>
+
+<br><br>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/radar-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/radar-light.svg">
   <img src="assets/radar-dark.svg" width="100%" alt="Radar de habilidades (frontend, responsive, backend, bases de datos, SEO, despliegue) y radar de lenguajes según el código de mis repos públicos.">
