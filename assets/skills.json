@@ -1,0 +1,11 @@
+{
+  "_comment": "Autoevaluación de 0 a 100. Ajusta los valores a tu criterio; la Action redibuja el radar.",
+  "axes": [
+    { "label": "Frontend / UI", "value": 88 },
+    { "label": "Diseño responsive", "value": 85 },
+    { "label": "Backend / APIs", "value": 72 },
+    { "label": "Bases de datos", "value": 70 },
+    { "label": "SEO y rendimiento", "value": 75 },
+    { "label": "Despliegue", "value": 68 }
+  ]
+}
